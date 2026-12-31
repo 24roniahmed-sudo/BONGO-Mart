@@ -1,0 +1,15 @@
+BONGO-Mart/
+├─ index.html
+├─ manifest.webmanifest
+├─ sw.js
+├─ logo.png
+├─ 1000045536.png
+├─ css/app.css
+├─ js/
+│  ├─ app.js       # screens
+│  ├─ db.js        # IndexedDB, backup
+│  ├─ auth.js      # roles
+│  ├─ billing.js   # memos, returns
+│  ├─ baki.js      # ledger
+│  └─ format.js    # টাকা
+└─ SPEC.md
