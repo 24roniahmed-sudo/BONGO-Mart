@@ -1,157 +1,57 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<title>BONGO Mart</title>
-<meta name="claude:search" content="BONGO Mart is a mobile grocery point-of-sale prototype with Bangla receipts. A cashier bills barcode and open-weight items, takes cash, mobile, bank or baki payment, and records due payments and returns.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b5d43">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef3ee;--card:#fff;--ink:#14261f;--mute:#5d6f66;--line:#cbd8d0;--g:#0b5d43;--r:#c92a3c}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1a15;--card:#172720;--ink:#e8f1ec;--mute:#9db1a7;--line:#2e443a;--g:#1f8a66;--r:#e4576a}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e1a15;--card:#172720;--ink:#e8f1ec;--mute:#9db1a7;--line:#2e443a;--g:#1f8a66;--r:#e4576a}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Hind Siliguri',sans-serif}
-header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--g);color:#fff;display:flex;gap:8px;align-items:center;padding:8px 12px;z-index:2}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--g);z-index:3}
-header b{flex:1;font-size:20px}
-main{max-width:560px;margin:auto;padding:12px 12px 110px}
-button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
-button{cursor:pointer;font-weight:600}button:disabled{opacity:.35;cursor:not-allowed}
-.p{background:var(--g);color:#fff;border-color:var(--g)}.on{outline:3px solid var(--r)}
-input,select{width:100%;margin:3px 0 8px}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
-.row input,.row select{width:84px;margin:0}
-.tag{background:var(--r);color:#fff;border-radius:4px;padding:0 6px;font-size:13px}
-small{color:var(--mute);display:block}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
-footer button{width:100%;max-width:536px;display:block;margin:auto;font-size:19px}
-dialog{width:min(94vw,440px);max-height:88vh;overflow:auto;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:14px}
-dialog::backdrop{background:#0009}h3{margin:14px 0 6px}
-#msg{color:var(--r);font-weight:700;min-height:1.4em}
-.paper{background:#fff;color:#111;padding:14px;font-size:14px;border-bottom:4px dashed #999}.paper small{color:#444}
-.paper .row{border-bottom:1px dotted #999;padding:3px 0}.c{text-align:center}
-img.logo,.ph{width:72px;height:72px;object-fit:contain;margin:auto;display:block}
-.ph{border:2px dashed #888;border-radius:50%;font-size:10px;text-align:center;padding-top:22px}
-@media print{body>*:not(dialog),.np{display:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d43">
+  <title>BONGO Mart</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="./css/app.css">
+
+  <!-- আগে থেকে ডাউনলোড; চালানোর ক্রম import দিয়েই ঠিক হয় -->
+  <link rel="modulepreload" href="./js/format.js">
+  <link rel="modulepreload" href="./js/db.js">
+  <link rel="modulepreload" href="./js/auth.js">
+  <link rel="modulepreload" href="./js/billing.js">
+  <link rel="modulepreload" href="./js/baki.js">
 </head>
 <body>
-<header><button id="menu" aria-label="Menu">☰</button><b>BONGO Mart</b><button id="c1">C1</button><button id="c2">C2</button><button id="set" aria-label="Settings">⚙</button></header>
-<main>
-<input id="code" inputmode="numeric" placeholder="Type or scan barcode, then Enter">
-<div id="items" class="grid"></div>
-<h3>Cart</h3><div id="cart"></div>
-</main>
-<footer><button class="p" id="pay"></button></footer>
-<dialog id="dlg"><div class="np" style="text-align:right"><button id="x">Close</button></div><div id="body"></div><p id="msg" role="alert"></p></dialog>
-<script>
-const $=s=>document.querySelector(s),KEY='bongo1';
-const taka=n=>Math.round(n).toLocaleString('en-IN',{maximumFractionDigits:0})+' টাকা';
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S={counter:1,seq:{1:0,2:0},owner:{},shop:{},logo:'',mgr:[],disc:{a:10,d:5},cust:[{n:'রহিম',due:250},{n:'করিম',due:0},{n:'সালমা',due:480}]};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const P=[
-{id:'a',n:'সয়াবিন তেল ১ লি.',p:190,code:'1001'},
-{id:'b',n:'বিস্কুট',p:30,code:'1002'},
-{id:'c',n:'চা পাতা ২০০ গ্রাম',p:110,code:'1003'},
-{id:'d',n:'চাল',p:75,open:'kg'},
-{id:'e',n:'চিনি',p:120,open:'kg'},
-{id:'f',n:'ডিম',p:13,open:'pcs'}];
-let cart=[],last;
-const price=p=>Math.round(p.p*(1-(S.disc[p.id]||0)/100));
-const total=()=>cart.reduce((s,l)=>s+l.t,0);
-const label=p=>(S.disc[p.id]?`<span class="tag">${S.disc[p.id]}% ছাড়</span> <s>${taka(p.p)}</s> `:'')+taka(price(p))+(p.open?' / '+p.open:'');
-function add(p,q,t){
- const old=!p.open&&cart.find(l=>l.p===p);
- if(old){old.q+=q;old.t=old.q*price(p)}else cart.push({p,q,t:t??Math.round(q*price(p)),unit:p.open||'pcs'});
- draw()}
-function draw(){
- $('#c1').className=S.counter==1?'on':'';$('#c2').className=S.counter==2?'on':'';
- $('#items').innerHTML=P.map(p=>`<button data-add="${p.id}">${p.n}<small>${p.code?'Code '+p.code:'Open weight'}</small>${label(p)}</button>`).join('');
- $('#cart').innerHTML=cart.map((l,i)=>`<div class="row"><span>${l.p.n}<small>${+l.q.toFixed(3)} ${l.unit}</small></span><span>${taka(l.t)} <button data-del="${i}" aria-label="Remove">✕</button></span></div>`).join('')||'<small>Tap an item to start a bill.</small>';
- $('#pay').textContent='Payment: '+taka(total());$('#pay').disabled=!cart.length}
-function show(html){$('#body').innerHTML=html;$('#msg').textContent='';if(!$('#dlg').open)$('#dlg').showModal()}
-const fail=t=>$('#msg').textContent=t;
-function weigh(p){
- show(`<h3>${p.n}</h3><p>${label(p)}</p><input id="q" type="number" inputmode="decimal" placeholder="Quantity"><select id="u">${(p.open=='kg'?['kg','gm','amount']:['pcs','amount']).map(u=>`<option value="${u}">${u=='amount'?'টাকা (amount)':u}</option>`).join('')}</select><button class="p" id="ok">Add to bill</button>`);
- $('#ok').onclick=()=>{const v=+$('#q').value,u=$('#u').value;
-  if(!(v>0))return fail('Enter a number above 0.');
-  if(u=='pcs'&&v%1)return fail('Pieces must be a whole number.');
-  const q=u=='gm'?v/1000:u=='amount'?v/price(p):v,t=Math.round(u=='amount'?v:q*price(p));
-  if(t<1)return fail('Amount is below 1 টাকা.');
-  add(p,q,t);$('#dlg').close()}}
-const opts=()=>S.cust.map((c,i)=>`<option value="${i}">${esc(c.n)}: বাকি ${taka(c.due)}</option>`).join('');
-const M={Cash:[],'MFS':['bKash','Nagad','Rocket','Upay'],'Bank Transfer':['BRAC','Agrani','Krishi','Pubali','Sonali','City Bank','Bank Asia'],Baki:[]};
-const COL={bKash:'#d12053',Nagad:'#d9531e',Rocket:'#7b2a8c',Upay:'#1b4f9c'};
-function payment(){
- show(`<h3>${taka(total())}</h3><div class="grid">${Object.keys(M).map(m=>`<button data-m="${m}">${m}</button>`).join('')}<button disabled>Credit Card</button></div><div id="sub"></div>`)}
-function method(m){
- document.querySelectorAll('[data-m]').forEach(b=>b.className=b.dataset.m==m?'on':'');
- if(M[m].length){$('#sub').innerHTML='<div class="grid">'+M[m].map(n=>`<button data-done="${m}: ${n}" style="background:${COL[n]||'var(--g)'};color:#fff">${n}</button>`).join('')+'</div>';return}
- if(m=='Cash'){$('#sub').innerHTML=`<button class="p" data-done="Cash">Take ${taka(total())} cash</button>`;return}
- $('#sub').innerHTML=`<select id="who">${opts()}</select><input id="new" placeholder="Or new customer name"><div class="row">আজকের বাকি<b>${taka(total())}</b></div><div class="row">মোট বাকি<b id="all"></b></div><button class="p" id="bk">Save as baki</button>`;
- const up=()=>$('#all').textContent=taka(($('#new').value.trim()?0:S.cust[$('#who').value].due)+total());
- $('#who').onchange=$('#new').oninput=up;up();
- $('#bk').onclick=()=>{const n=$('#new').value.trim();let c=S.cust[$('#who').value];if(n){c={n,due:0};S.cust.push(c)}
-  const prev=c.due;c.due+=total();done('Baki',{n:c.n,prev,due:c.due})}}
-function done(m,baki){
- const k=S.counter,no=`BM-C${k}-${String(++S.seq[k]).padStart(4,'0')}`;
- last={no,k,m,baki,lines:cart,t:total(),at:new Date().toLocaleString('bn-BD')};
- cart=[];save();draw();receipt()}
-const logo=()=>S.logo?`<img class="logo" src="${S.logo}" alt="Shop logo">`:'<div class="ph">1000045536<br>.png</div>';
-const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
-function receipt(){
- const r=last;
- show(`<div class="paper">${logo()}<div class="c"><b>${esc(S.shop.name||'BONGO Mart')}</b><br>${esc(S.shop.addr)}<br>${esc(S.shop.phone)}<h3>বিবরণ</h3></div>${row('মেমো: '+r.no,'কাউন্টার: '+r.k)}<small>${r.at}</small>${r.lines.map(l=>row(`${l.p.n}<small>${+l.q.toFixed(3)} ${l.unit} × ${taka(price(l.p))}${S.disc[l.p.id]?` (${S.disc[l.p.id]}% ছাড়, আগে ${taka(l.p.p)})`:''}</small>`,taka(l.t))).join('')}${row('সর্বমোট',taka(r.t))}${row('পেমেন্ট',r.m)}${r.baki?row('ক্রেতা',esc(r.baki.n))+row('আগের বাকি',taka(r.baki.prev))+row('আজকের বাকি',taka(r.t))+row('মোট বাকি',taka(r.baki.due)):''}<p class="c">ধন্যবাদ, আবার আসবেন</p></div>`)}
-function bakiPay(){
- show(`<h3>Baki Payment</h3><select id="who">${opts()}</select><div class="grid"><button class="on">Cash</button><button disabled>MFS</button><button disabled>Bank Transfer</button><button disabled>Credit Card</button></div><input id="amt" type="number" inputmode="numeric" placeholder="Amount paid"><div id="sum"></div><button class="p" id="ok">Receive cash</button>`);
- const up=()=>{const d=S.cust[$('#who').value].due,a=Math.round(+$('#amt').value)||0;$('#sum').innerHTML=row('আগের বাকি',taka(d))+row('পরিশোধ',taka(a))+row('বাকি রইল',taka(Math.max(d-a,0)))};
- $('#who').onchange=$('#amt').oninput=up;up();
- $('#ok').onclick=()=>{const c=S.cust[$('#who').value],a=Math.round(+$('#amt').value);
-  if(!(a>0&&a<=c.due))return fail('Enter an amount from 1 up to '+taka(c.due)+'.');
-  c.due-=a;save();bakiPay();fail(`Received ${taka(a)}. Remaining: ${taka(c.due)}`)}}
-function ret(){
- show(`<h3>Return</h3><input id="amt" type="number" inputmode="numeric" placeholder="Return value in টাকা"><select id="how"><option value="cash">Cash refund</option><option value="due">Due adjustment</option></select><select id="who">${opts()}</select><button class="p" id="ok">Save return</button>`);
- const up=()=>$('#who').hidden=$('#how').value=='cash';$('#how').onchange=up;up();
- $('#ok').onclick=()=>{const a=Math.round(+$('#amt').value),c=S.cust[$('#who').value];
-  if(!(a>0))return fail('Enter a return value above 0.');
-  if($('#how').value=='cash')return fail('Refund '+taka(a)+' in cash.');
-  if(a>c.due)return fail('This customer only owes '+taka(c.due)+'.');
-  c.due-=a;save();ret();fail('Due reduced. Remaining: '+taka(c.due))}}
-const field=(id,l,v,t='text')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(v)}"></label>`;
-function settings(){
- const o=S.owner,h=S.shop;
- show(`<h3>Owner profile</h3>${field('em','Owner email',o.email,'email')}${field('on','Name',o.name)}${field('dob','Date of birth',o.dob,'date')}
-<h3>Shop profile</h3>${field('sn','Shop name',h.name)}${field('sa','Address',h.addr)}${field('sp','Phone',h.phone,'tel')}
-<label>Logo (PNG only, optional)<input id="lg" type="file" accept=".png,image/png"></label><div id="prev">${logo()}</div>
-<h3>Product discounts (%)</h3>${P.map(p=>`<div class="row">${p.n}<input type="number" min="0" max="90" data-d="${p.id}" value="${S.disc[p.id]||0}"></div>`).join('')}
-<h3>Managers</h3><small>🔒 Managers can only bill, record baki and baki payments, and take returns. Products, discounts, payment methods and settings stay locked. This prototype does not enforce the lock yet.</small>
-${S.mgr.map((g,i)=>`<div class="row">${esc(g)}<button data-rm="${i}">Remove</button></div>`).join('')}<input id="mg" type="email" placeholder="manager@gmail.com"><button id="addm">Add manager</button> <button class="p" id="sv">Save settings</button>`);
- const keep=()=>{S.owner={email:$('#em').value.trim(),name:$('#on').value,dob:$('#dob').value};S.shop={name:$('#sn').value,addr:$('#sa').value,phone:$('#sp').value};
-  document.querySelectorAll('[data-d]').forEach(i=>S.disc[i.dataset.d]=Math.min(90,Math.max(0,Math.round(+i.value)||0)));
-  cart.forEach(l=>l.t=Math.round(l.q*price(l.p)));save();draw()};
- $('#lg').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  const b=new Uint8Array(await f.slice(0,8).arrayBuffer());
-  if(!/\.png$/i.test(f.name)||![137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v)){e.target.value='';return fail('Not a real PNG. Choose a .png image.')}
-  if(f.size>1e6)return fail('Logo must be under 1 MB.');
-  const rd=new FileReader();rd.onload=()=>{S.logo=rd.result;save();$('#prev').innerHTML=logo();fail('Logo saved.')};rd.readAsDataURL(f)};
- $('#addm').onclick=()=>{const g=$('#mg').value.trim().toLowerCase();if(!/^[^\s@]+@gmail\.com$/.test(g))return fail('Enter a Gmail address.');keep();if(!S.mgr.includes(g))S.mgr.push(g);save();settings()};
- document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{keep();S.mgr.splice(b.dataset.rm,1);save();settings()});
- $('#sv').onclick=()=>{if(!/^\S+@\S+\.\S+$/.test($('#em').value.trim()))return fail('Enter the owner email.');keep();$('#dlg').close()}}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.add){const p=P.find(x=>x.id==d.add);p.open?weigh(p):add(p,1)}
- if(d.del){cart.splice(d.del,1);draw()}
- if(d.m)method(d.m);
- if(d.done)done(d.done);
- if(b.id=='c1'||b.id=='c2'){S.counter=+b.id[1];save();draw()}});
-$('#code').onkeydown=e=>{if(e.key!='Enter')return;const p=P.find(x=>x.code==e.target.value.trim());e.target.style.outline=p?'':'3px solid var(--r)';if(p){add(p,1);e.target.value=''}};
-$('#pay').onclick=payment;$('#set').onclick=settings;$('#x').onclick=()=>$('#dlg').close();
-$('#menu').onclick=()=>{show('<div class="grid"><button id="bp" class="p">Baki Payment</button><button id="rt" class="p">Return</button></div>');$('#bp').onclick=bakiPay;$('#rt').onclick=ret};
-draw();if(!S.owner.email)settings();
-</script>
+  <header>
+    <button id="menu" type="button" aria-label="মেনু">☰</button>
+    <img id="brand" alt="" hidden style="width:36px;height:36px;object-fit:contain">
+    <b>BONGO Mart</b>
+    <button id="c1" type="button" aria-label="কাউন্টার ১">C1</button>
+    <button id="c2" type="button" aria-label="কাউন্টার ২">C2</button>
+  </header>
+
+  <main>
+    <input id="code" inputmode="numeric" enterkeyhint="enter"
+           aria-label="Barcode" placeholder="Barcode লিখে Enter দিন">
+    <div id="items" class="grid"></div>
+    <h3>কার্ট</h3>
+    <div id="cart"></div>
+  </main>
+
+  <footer>
+    <button id="pay" class="p" type="button" disabled>পেমেন্ট</button>
+  </footer>
+
+  <dialog id="dlg">
+    <div class="np" style="text-align:right">
+      <button id="x" type="button">বন্ধ</button>
+    </div>
+    <div id="body"></div>
+    <p id="msg" role="alert"></p>
+  </dialog>
+
+  <noscript>এই অ্যাপ চালাতে JavaScript চালু করুন।</noscript>
+
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
