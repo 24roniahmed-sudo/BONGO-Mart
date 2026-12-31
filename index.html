@@ -3,43 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b5d43">
+  <meta name="theme-color" content="#0f766e">
   <title>BONGO Mart</title>
-
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" href="./logo.png">
-
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="./css/app.css">
-
-  <!-- আগে থেকে ডাউনলোড; চালানোর ক্রম import দিয়েই ঠিক হয় -->
-  <link rel="modulepreload" href="./js/format.js">
-  <link rel="modulepreload" href="./js/db.js">
-  <link rel="modulepreload" href="./js/auth.js">
-  <link rel="modulepreload" href="./js/billing.js">
-  <link rel="modulepreload" href="./js/baki.js">
 </head>
 <body>
   <header>
     <button id="menu" type="button" aria-label="মেনু">☰</button>
-    <img id="brand" alt="" hidden style="width:36px;height:36px;object-fit:contain">
     <b>BONGO Mart</b>
-    <button id="c1" type="button" aria-label="কাউন্টার ১">C1</button>
-    <button id="c2" type="button" aria-label="কাউন্টার ২">C2</button>
+    <button id="c1" type="button" aria-label="কাউন্টার ১">1</button>
+    <button id="c2" type="button" aria-label="কাউন্টার ২">2</button>
   </header>
 
   <main>
     <input id="code" inputmode="numeric" enterkeyhint="enter"
            aria-label="Barcode" placeholder="Barcode লিখে Enter দিন">
     <div id="items" class="grid"></div>
-    <h3>কার্ট</h3>
-    <div id="cart"></div>
+    <section class="cart-panel">
+      <h3>কার্ট</h3>
+      <div class="cart-head">
+        <span>পণ্যের নাম</span><span>পরিমাণ</span><span>দাম</span>
+      </div>
+      <div id="cart"></div>
+    </section>
   </main>
 
   <footer>
-    <button id="pay" class="p" type="button" disabled>পেমেন্ট</button>
+    <button id="back" type="button">Back</button>
+    <button id="pay" type="button" disabled>Payment</button>
   </footer>
 
   <dialog id="dlg">
@@ -50,8 +45,18 @@
     <p id="msg" role="alert"></p>
   </dialog>
 
-  <noscript>এই অ্যাপ চালাতে JavaScript চালু করুন।</noscript>
-
+  <script>
+    const pay = document.getElementById('pay');
+    new MutationObserver(() => {
+      if (pay.textContent.includes('পেমেন্ট')) {
+        pay.textContent = pay.textContent.replace('পেমেন্ট', 'Payment');
+      }
+    }).observe(pay, { childList: true });
+    document.getElementById('back').onclick = () => {
+      document.getElementById('code').value = '';
+      scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  </script>
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>
